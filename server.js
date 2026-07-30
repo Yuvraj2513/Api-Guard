@@ -1,5 +1,6 @@
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
 
 dotenv.config();
 
@@ -10,6 +11,8 @@ const app = express();
 
 // Trust the first reverse proxy
 app.set("trust proxy", 1);
+
+app.use(cors())
 
 // Middleware
 app.use(express.json());
