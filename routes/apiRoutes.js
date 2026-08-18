@@ -9,6 +9,7 @@ const {
   ttlController,
   statsController,
   logsController,
+  analyticsController,
 } = require("../controller/apiController");
 
 const router = express.Router();
@@ -21,6 +22,8 @@ router.get("/api/test", testController);
 router.get("/api/stats", statsController);
 
 router.get("/api/logs", logsController);
+
+router.get("/api/analytics", analyticsController);
 
 // Login: maximum 3 requests per 60 seconds
 router.post(

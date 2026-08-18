@@ -122,6 +122,63 @@ const logsController = async (req, res) => {
   }
 };
 
+const analyticsController = async (req, res) => {
+  try {
+    // Get recent request logs
+    const logs = await redisClient.lRange(
+      "api_guard:request_logs",
+      0,
+      199
+    );
+
+    const parsedLogs = logs.map((log) => JSON.parse(log));
+
+    // Group requests by hour
+    const analytics = {};
+
+    parsedLogs.forEach((log) => {
+      const date = new Date(log.timestamp);
+
+      const hour = date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      if (!analytics[hour]) {
+        analytics[hour] = {
+          time: hour,
+          total: 0,
+          allowed: 0,
+          blocked: 0,
+        };
+      }
+
+      analytics[hour].total += 1;
+
+      if (log.result === "ALLOWED") {
+        analytics[hour].allowed += 1;
+      } else if (log.result === "BLOCKED") {
+        analytics[hour].blocked += 1;
+      }
+    });
+
+    const chartData = Object.values(analytics).reverse();
+
+    return res.status(200).json({
+      success: true,
+      count: parsedLogs.length,
+      analytics: chartData,
+    });
+  } catch (error) {
+    console.error("Analytics Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch analytics data",
+    });
+  }
+};
+
 module.exports = {
   homeController,
   testController,
@@ -130,4 +187,5 @@ module.exports = {
   ttlController,
   statsController,
   logsController,
+  analyticsController,
 };
